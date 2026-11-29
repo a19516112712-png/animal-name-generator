@@ -332,17 +332,7 @@ const NAME_FIELDS: (keyof AnimalData)[] = [
 ];
 
 export async function generateStaticParams() {
-  const animals = await loadIndex();
-  const animalSet = new Set(PRIORITY_ANIMALS);
-  const priorityAnimals = animals.filter(a => animalSet.has(a.slug));
-  
-  const params: { num: string; animal: string }[] = [];
-  for (const a of priorityAnimals) {
-    for (const n of VALID_LENGTHS) {
-      params.push({ num: String(n), animal: a.slug });
-    }
-  }
-  return params;
+  return [];
 }
 
 export const dynamicParams = true;
@@ -378,9 +368,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
+    robots: { index: false, follow: true },
     openGraph: { title, description, type: "website" },
     twitter: { card: "summary_large_image", title, description },
-    alternates: { canonical: `https://bestanimalnames.com/length/${num}/${animal}/` },
+    alternates: { canonical: `https://bestanimalnames.com/animal/${animal}/` },
   };
 }
 

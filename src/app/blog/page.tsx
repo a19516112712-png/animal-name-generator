@@ -23,7 +23,7 @@ export default async function BlogPage() {
 
   return (
     <>
-      <script type="application/json" dangerouslySetInnerHTML={{ __html: JSON.stringify(blogSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(blogSchema) }} />
       <nav className="max-w-7xl mx-auto px-4 py-3 text-sm text-gray-500 flex gap-1 flex-wrap" aria-label="Breadcrumb">
         <Link href="/" className="hover:text-primary">Home</Link><span>/</span>
         <span className="text-gray-800 font-medium">Blog</span>
@@ -46,7 +46,7 @@ export default async function BlogPage() {
                     <span>{post.date}</span>
                   </div>
                   <h2 className="text-xl font-bold mb-2">
-                    <Link href={`/blog/${post.slug}/`} className="hover:text-primary transition-colors">
+                    <Link href={`/blog/${post.slug}/`} prefetch={false} className="hover:text-primary transition-colors">
                       {post.title}
                     </Link>
                   </h2>
@@ -56,7 +56,7 @@ export default async function BlogPage() {
                       <span key={tag} className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">{tag}</span>
                     ))}
                   </div>
-                  <Link href={`/blog/${post.slug}/`} className="inline-block mt-3 text-sm font-semibold text-primary hover:underline">
+                  <Link href={`/blog/${post.slug}/`} prefetch={false} className="inline-block mt-3 text-sm font-semibold text-primary hover:underline">
                     Read More →
                   </Link>
                 </div>

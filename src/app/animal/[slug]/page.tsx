@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { getPopularAnimals, getTopAnimals, loadAnimalData, loadIndex, NAME_TYPES } from "@/lib/data";
 import { getPageTitle, getPageIntro, getMetaDescription } from "@/lib/titleVariants";
 import AdSlot from "@/components/AdSlot";
@@ -76,14 +77,7 @@ export default async function AnimalPage({ params }: Props) {
   const { slug } = await params;
   const data = await loadAnimalData(slug);
 
-  if (!data) {
-    return (
-      <div className="max-w-7xl mx-auto px-4 py-20 text-center">
-        <h1 className="text-4xl font-bold mb-4">Animal Not Found</h1>
-        <Link href="/" className="text-primary font-semibold hover:underline">← Back to Home</Link>
-      </div>
-    );
-  }
+  if (!data) notFound();
 
   const pageTitle = getPageTitle(slug, data.displayName, data.icon);
   const pageIntro = getPageIntro(slug, data.displayName, data.icon);
@@ -149,13 +143,6 @@ export default async function AnimalPage({ params }: Props) {
         <span>/</span>
         <span className="text-gray-800 font-medium">{data.displayName} Names</span>
       </nav>
-
-      {/* Facts CTA */}
-      <div className="max-w-7xl mx-auto px-4 -mt-2 mb-8">
-        <Link href={`/animal/${slug}/facts/`} className="inline-flex items-center gap-2 bg-amber-50 border border-amber-200 rounded-full px-5 py-2.5 text-amber-800 font-semibold text-sm hover:bg-amber-100 transition-colors">
-          💡 Learn Facts About {data.displayName}s →
-        </Link>
-      </div>
 
       {/* Hero */}
       <section className="bg-gradient-to-br from-primary to-indigo-700 text-white">
@@ -241,7 +228,8 @@ export default async function AnimalPage({ params }: Props) {
                 <Link
                   key={nt.key}
                   href={`/${nt.key === "names" ? `${slug}-names` : `${nt.key}-${slug}-names`}/`}
-                  className="bg-white rounded-lg px-4 py-3 text-center text-sm font-medium text-gray-700 hover:border-primary hover:text-primary transition-all"
+                  prefetch={false}
+                  className="bg-white rounded-lg px-4 py-3 text-center text-sm font-medium text-gray-700 border border-gray-100 hover:border-primary hover:text-primary transition-all"
                 >
                   {nt.emoji} {data.displayName} {nt.label}
                 </Link>
@@ -257,6 +245,7 @@ export default async function AnimalPage({ params }: Props) {
                 <Link
                   key={a.slug}
                   href={`/animal/${a.slug}/`}
+                  prefetch={false}
                   className="bg-white rounded-xl p-3 text-center border border-gray-100 shadow-sm hover:shadow-md hover:border-primary/30 transition-all group"
                 >
                   <div className="text-2xl mb-1">{a.icon}</div>
@@ -278,7 +267,7 @@ export default async function AnimalPage({ params }: Props) {
           </p>
           <div className="grid grid-cols-6 sm:grid-cols-9 md:grid-cols-13 gap-1.5">
             {"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(l => (
-              <Link key={l} href={`/startswith/${l}/${slug}/`}
+              <Link key={l} href={`/startswith/${l}/${slug}/`} prefetch={false}
                 className="bg-gray-50 hover:bg-primary/10 rounded-lg py-2 text-center text-sm font-bold text-gray-700 hover:text-primary transition-colors">
                 {l}
               </Link>
@@ -296,7 +285,7 @@ export default async function AnimalPage({ params }: Props) {
           </p>
           <div className="flex flex-wrap gap-2">
             {[3,4,5,6,7,8,9,10].map(n => (
-              <Link key={n} href={`/length/${n}/${slug}/`}
+              <Link key={n} href={`/length/${n}/${slug}/`} prefetch={false}
                 className="bg-gray-50 hover:bg-emerald-50 rounded-lg px-4 py-2 text-center text-sm font-semibold text-gray-700 hover:text-emerald-700 transition-colors">
                 {n} Letters
               </Link>

@@ -9,8 +9,7 @@
     "lint": "echo 'No ESLint config - skipping'",
     "indexnow": "node scripts/submit-indexnow.mjs",
     "indexnow:dry": "node scripts/submit-indexnow.mjs --dry",
-    "indexnow:recent": "node scripts/submit-indexnow.mjs --recent",
-    "postbuild": "node scripts/submit-indexnow.mjs"
+    "indexnow:recent": "node scripts/submit-indexnow.mjs --recent"
   },
   "dependencies": {
     "@next/third-parties": "^16.2.7",
@@ -20,11 +19,13 @@
   },
   "devDependencies": {
     "@opentelemetry/api": "^1.9.1",
+    "@opennextjs/cloudflare": "^1.20.1",
     "@tailwindcss/postcss": "^4.0.0",
     "@types/node": "^20.14.0",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
     "tailwindcss": "^4.0.0",
-    "typescript": "^5.5.0"
+    "typescript": "^5.5.0",
+    "wrangler": "^4.107.0"
   }
 }

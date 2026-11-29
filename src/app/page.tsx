@@ -23,15 +23,15 @@ const CATEGORY_LABELS = [
 ];
 
 export const metadata: Metadata = {
-  title: "Animal Name Generator — Find the Perfect Name for Your Pet",
-  description: "Discover 989+ animal name generators with 160+ names each. Find male, female, cute, funny, unique names for dogs, cats, birds, and more. 100% free!",
+  title: "BestAnimalNames — Curated Animal & Pet Name Generator",
+  description: "Explore curated pet and animal names across 1,650+ species with 160+ handpicked ideas each, practical naming guides, and interactive pickers. 100% free.",
   openGraph: {
-    title: "Animal Name Generator — Find the Perfect Name for Your Pet",
-    description: "Discover 989+ animal name generators with 160+ names each. Find male, female, cute, funny, unique names for dogs, cats, birds, and more.",
+    title: "BestAnimalNames — Curated Animal & Pet Name Generator",
+    description: "Explore curated pet and animal names across 1,650+ species with practical naming guides and interactive pickers.",
     type: "website",
-    siteName: "Animal Name Generator",
+    siteName: "BestAnimalNames",
   },
-  twitter: { card: "summary_large_image", title: "Animal Name Generator", description: "989+ animal name generators — all free!" },
+  twitter: { card: "summary_large_image", title: "BestAnimalNames — Animal Name Generator", description: "1,650+ curated animal name guides — all free." },
   alternates: { canonical: "https://bestanimalnames.com/" },
   keywords: ["animal names", "pet names", "name generator", "dog names", "cat names", "bird names"],
 };
@@ -44,20 +44,16 @@ export default async function HomePage() {
 
   const animalCount = allAnimals.length;
   const categoryCount = categories.length;
-  // total pages = animals × 11 (page + facts + 9 name-types) + categories × 11 + static(9) + guides + blog
   const popular = POPULAR_SLUGS.map((s) => allAnimals.find((a) => a.slug === s)).filter(
     Boolean
   ) as { slug: string; name: string; icon: string }[];
 
-  // Structured Data Schemas
-  const totalPages = animalCount * 11 + categoryCount * 10 + 9 + guides.length + blogPosts.length;
-
   const webSiteSchema = {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: "Animal Name Generator",
+    name: "BestAnimalNames",
     url: "https://bestanimalnames.com",
-    description: "Discover the perfect name for any animal. Browse 989+ animal name generators with 160+ hand-picked names each.",
+    description: "Discover the perfect name for any animal. Browse 989+ animal name guides with 160+ curated names each.",
     potentialAction: {
       "@type": "SearchAction",
       target: {
@@ -71,9 +67,9 @@ export default async function HomePage() {
   const orgSchema = {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: "Animal Name Generator",
+    name: "BestAnimalNames",
     url: "https://bestanimalnames.com",
-    description: "Free animal name generator with 989+ species and 160+ names per animal.",
+    description: "Independent pet and animal naming resource with 989+ species and curated naming guides.",
   };
 
   return (
@@ -88,7 +84,7 @@ export default async function HomePage() {
             Animal Name <span className="text-accent">Generator</span>
           </h1>
           <p className="text-xl text-indigo-100 max-w-2xl mx-auto mb-8">
-            Find the perfect name for {animalCount}+ animals, {categoryCount}+ categories, {totalPages}+ pages of ideas — all free, all instant!
+            Find the perfect name across {animalCount}+ animal species, {guides.length}+ practical naming guides, and curated style collections — free and instant.
           </p>
 
           {/* Search Box */}
@@ -100,12 +96,13 @@ export default async function HomePage() {
             <input
               type="text"
               name="q"
+              aria-label="Search animals"
               placeholder="Search animals... (e.g., dog, cat, fox)"
-              className="flex-1 px-5 py-4 rounded-full text-gray-800 text-lg focus:outline-none focus:ring-2 focus:ring-accent"
+              className="flex-1 px-5 py-4 rounded-full bg-white text-gray-900 placeholder:text-gray-400 shadow-lg text-lg focus:outline-none focus:ring-2 focus:ring-accent"
             />
             <button
               type="submit"
-              className="bg-accent hover:bg-amber-600 text-white px-8 py-4 rounded-full font-bold text-lg transition-colors"
+              className="bg-accent hover:bg-amber-600 text-white px-8 py-4 rounded-full font-bold text-lg shadow-lg transition-colors cursor-pointer"
             >
               Search
             </button>
@@ -134,7 +131,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Top 20 Popular */}
+      {/* Top Popular */}
       <section className="max-w-7xl mx-auto px-4 py-14">
         <div className="flex items-center justify-between mb-8">
           <h2 className="text-3xl font-bold">⭐ Popular Animals</h2>
@@ -150,6 +147,7 @@ export default async function HomePage() {
             <Link
               key={animal.slug}
               href={`/animal/${animal.slug}/`}
+              prefetch={false}
               className="bg-white rounded-xl p-4 text-center border border-gray-100 shadow-sm hover:shadow-md hover:border-primary/30 transition-all group"
             >
               <div className="text-3xl mb-2">{animal.icon}</div>
@@ -161,28 +159,43 @@ export default async function HomePage() {
         </div>
       </section>
 
-      
-      {/* Explore Animal Facts */}
+      {/* Practical Naming Tips (Editorial Value) */}
       <section className="max-w-7xl mx-auto px-4 py-8">
         <div className="bg-gradient-to-r from-amber-50 to-orange-50 rounded-2xl p-8 border border-amber-100">
-          <div className="flex flex-col md:flex-row items-center gap-6">
-            <div className="flex-1 text-center md:text-left">
-              <h2 className="text-2xl font-bold mb-2">💡 Explore Animal Facts</h2>
-              <p className="text-gray-600 mb-4">Learn about {animalCount} animals — scientific names, habitats, diets, lifespans, and fun trivia.</p>
-              <div className="flex flex-wrap gap-3 justify-center md:justify-start">
-                <Link href="/animal/dog/facts/" className="bg-white border border-amber-200 rounded-full px-4 py-2 text-sm font-semibold text-amber-800 hover:bg-amber-50 transition-colors">
-                  🐕 Dog Facts
-                </Link>
-                <Link href="/animal/cat/facts/" className="bg-white border border-amber-200 rounded-full px-4 py-2 text-sm font-semibold text-amber-800 hover:bg-amber-50 transition-colors">
-                  🐱 Cat Facts
-                </Link>
-                <Link href="/animal/lion/facts/" className="bg-white border border-amber-200 rounded-full px-4 py-2 text-sm font-semibold text-amber-800 hover:bg-amber-50 transition-colors">
-                  🦁 Lion Facts
-                </Link>
-                <Link href="/animals/" className="bg-amber-600 text-white rounded-full px-4 py-2 text-sm font-semibold hover:bg-amber-700 transition-colors">
-                  All {animalCount} Animals →
-                </Link>
-              </div>
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 mb-6">
+            <div>
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">🎯 How to Pick a Pet Name That Sticks</h2>
+              <p className="text-gray-600 max-w-2xl">
+                Before choosing a final name, try these three trainer-approved rules that help pets recognize their name faster.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/guides/" className="bg-amber-600 text-white rounded-full px-5 py-2.5 text-sm font-semibold hover:bg-amber-700 transition-colors">
+                Read All {guides.length} Guides →
+              </Link>
+              <Link href="/blog/" className="bg-white border border-amber-200 rounded-full px-5 py-2.5 text-sm font-semibold text-amber-800 hover:bg-amber-50 transition-colors">
+                Explore Naming Blog
+              </Link>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="bg-white/90 rounded-xl p-5 border border-amber-100">
+              <h3 className="font-bold text-gray-800 mb-1">1. Keep It 1–2 Syllables</h3>
+              <p className="text-sm text-gray-600 leading-relaxed">
+                Short names like Milo, Luna, or Koda are crisp and easy for dogs, cats, and birds to distinguish during everyday recall and training.
+              </p>
+            </div>
+            <div className="bg-white/90 rounded-xl p-5 border border-amber-100">
+              <h3 className="font-bold text-gray-800 mb-1">2. Avoid Command Rhymes</h3>
+              <p className="text-sm text-gray-600 leading-relaxed">
+                Skip names that sound like common cues — for example, &ldquo;Kit&rdquo; (sit), &ldquo;Beau&rdquo; (no), or &ldquo;Ray&rdquo; (stay) — so your pet never gets mixed signals.
+              </p>
+            </div>
+            <div className="bg-white/90 rounded-xl p-5 border border-amber-100">
+              <h3 className="font-bold text-gray-800 mb-1">3. Do the Front-Door Test</h3>
+              <p className="text-sm text-gray-600 leading-relaxed">
+                Say your top three candidates out loud in a cheerful voice and imagine calling them at a park or vet clinic before deciding.
+              </p>
             </div>
           </div>
         </div>
@@ -192,13 +205,14 @@ export default async function HomePage() {
       <section className="bg-white border-y border-gray-100 py-14">
         <div className="max-w-7xl mx-auto px-4">
           <h2 className="text-3xl font-bold text-center mb-10">
-            📂 Browse by Category
+            📂 Browse by Animal Group
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
             {CATEGORY_LABELS.map((cat) => (
               <Link
                 key={cat.label}
                 href={cat.href}
+                prefetch={false}
                 className="bg-gray-50 rounded-xl p-5 border border-gray-100 hover:shadow-md hover:border-primary/30 transition-all group"
               >
                 <div className="font-bold text-gray-800 group-hover:text-primary transition-colors mb-1">
@@ -210,10 +224,10 @@ export default async function HomePage() {
           </div>
           <div className="text-center">
             <Link
-              href="/category/dog-breeds/"
+              href="/animals/"
               className="inline-block bg-primary text-white font-semibold px-6 py-3 rounded-full hover:bg-primary-dark transition-colors"
             >
-              Browse {categoryCount} Categories →
+              Browse All {animalCount} Animals ({categoryCount} Categories) →
             </Link>
           </div>
         </div>
@@ -224,7 +238,7 @@ export default async function HomePage() {
         <h2 className="text-3xl font-bold text-center mb-8">📝 Latest from Our Blog</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {blogPosts.slice(0, 3).map((post) => (
-            <Link key={post.slug} href={`/blog/${post.slug}/`}
+            <Link key={post.slug} href={`/blog/${post.slug}/`} prefetch={false}
               className="bg-white rounded-xl p-5 border border-gray-100 shadow-sm hover:shadow-md transition-all group">
               <div className="text-3xl mb-2">{post.image}</div>
               <div className="text-xs text-gray-400 mb-1">{post.date} · {post.category}</div>
@@ -246,14 +260,14 @@ export default async function HomePage() {
           <h2 className="text-3xl font-bold text-center mb-8">📖 Naming Guides</h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
             {guides.slice(0, 8).map((g) => (
-              <Link key={g.slug} href={`/guide/${g.slug}/`}
+              <Link key={g.slug} href={`/guide/${g.slug}/`} prefetch={false}
                 className="bg-gray-50 rounded-lg px-4 py-3 text-center text-sm font-medium text-gray-700 border border-gray-100 hover:shadow-md hover:border-primary/30 transition-all">
                 {g.title.split(" —")[0]}
               </Link>
             ))}
           </div>
           <div className="text-center mt-6">
-            <Link href="/guide/japanese-animal-names/" className="text-primary font-semibold hover:underline">Browse {guides.length} guides →</Link>
+            <Link href="/guides/" className="text-primary font-semibold hover:underline">Browse all {guides.length} guides →</Link>
           </div>
         </div>
       </section>
@@ -306,7 +320,7 @@ export default async function HomePage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-10">
             {[
               { icon: "🌍", title: `${animalCount}+ Animals`, desc: "From dogs and cats to axolotls and zebras — find names for virtually any animal." },
-              { icon: "📋", title: `${totalPages}+ Name Pages`, desc: `Each animal has dedicated pages with curated names across multiple categories.` },
+              { icon: "📖", title: `${guides.length}+ Naming Guides`, desc: "In-depth guides covering species advice, cultural traditions, mythology, and training tips." },
               { icon: "💕", title: "Cute Names", desc: "Adorable and sweet names perfect for pets that melt your heart." },
               { icon: "😂", title: "Funny Names", desc: "Witty, pun-filled, and hilarious names that will make everyone smile." },
               { icon: "🌟", title: "Unique Names", desc: "One-of-a-kind names you will not find anywhere else, hand-picked for originality." },

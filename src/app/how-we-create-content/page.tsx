@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "How We Create Content — BestAnimalNames.com | Behind the Scenes",
-  description: "A behind-the-scenes look at how BestAnimalNames.com researches animal names, writes blog articles, and maintains accuracy across 1,600+ animal pages.",
+  description: "A behind-the-scenes look at how BestAnimalNames.com researches animal names, writes blog articles, and maintains accuracy across 1,650+ animal species.",
   openGraph: { title: "How We Create Content — BestAnimalNames.com", description: "Behind the scenes: how we research, write, and maintain animal naming content." },
   twitter: { card: "summary", title: "How We Create Content — BestAnimalNames.com", description: "Behind the scenes of our content creation process." },
   alternates: { canonical: "https://bestanimalnames.com/how-we-create-content/" },
@@ -38,7 +38,7 @@ export default function HowWeCreateContentPage() {
 
         <div>
           <h2 className="text-2xl font-bold text-gray-800 mb-4">Overview</h2>
-          <p>BestAnimalNames.com contains over 1,600 animal name pages, hundreds of blog articles, thousands of naming ideas, and educational guides. Creating and maintaining this volume of content while ensuring quality requires a disciplined process. Here is exactly how we do it.</p>
+          <p>BestAnimalNames.com covers 1,650+ animal species, 200+ curated naming guides, and 210+ in-depth blog articles. Creating and maintaining this library while ensuring accuracy requires a disciplined editorial process. Here is how we do it.</p>
           <p className="mt-3">Every piece of content on this site goes through three distinct phases: <strong>Research</strong>, <strong>Creation</strong>, and <strong>Review</strong>. Nothing is published without passing all three gates.</p>
         </div>
 
@@ -104,10 +104,10 @@ export default function HowWeCreateContentPage() {
           <h2 className="text-2xl font-bold text-gray-800 mb-4">Technology We Use</h2>
           <p>For transparency, here is a summary of how our site is built and maintained:</p>
           <ul className="list-disc pl-6 mt-3 space-y-2">
-            <li><strong>Framework:</strong> Next.js (React) — provides fast, SEO-friendly static and server-rendered pages</li>
-            <li><strong>Hosting:</strong> Vercel — global CDN for fast load times worldwide</li>
-            <li><strong>Content Storage:</strong> JSON-based data files, processed at build time for static generation</li>
-            <li><strong>Automation:</strong> GitHub Actions handle daily content updates, sitemap regeneration, and quality validation</li>
+            <li><strong>Framework:</strong> Next.js (React) — provides fast, accessible static and server-rendered pages</li>
+            <li><strong>Hosting:</strong> Cloudflare — global edge network for fast, reliable load times worldwide</li>
+            <li><strong>Content Storage:</strong> Structured JSON data files reviewed and maintained in version control</li>
+            <li><strong>Quality Checks:</strong> Automated link checks, metadata verification, and build validation before deployment</li>
             <li><strong>Analytics:</strong> Google Analytics 4 and Google Search Console — for understanding reader needs and improving content</li>
             <li><strong>Monetization:</strong> Google AdSense — non-intrusive ads that fund our operations without paywalls or subscriptions</li>
           </ul>

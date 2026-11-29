@@ -60,8 +60,9 @@ export default async function GuidePage({ params }: Props) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
-      <nav className="max-w-7xl mx-auto px-4 py-3 text-sm text-gray-500 flex gap-1 flex-wrap">
+      <nav className="max-w-7xl mx-auto px-4 py-3 text-sm text-gray-500 flex gap-1 flex-wrap" aria-label="Breadcrumb">
         <Link href="/" className="hover:text-primary">Home</Link><span>/</span>
+        <Link href="/guides/" className="hover:text-primary">Naming Guides</Link><span>/</span>
         <span className="text-gray-800 font-medium">{guide.title}</span>
       </nav>
       <section className="bg-gradient-to-br from-primary to-indigo-700 text-white">
@@ -82,7 +83,7 @@ export default async function GuidePage({ params }: Props) {
             <h2 className="text-xl font-bold mb-4">🐾 Related Animals</h2>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {relatedAnimals.slice(0, 12).map((a) => (
-                <Link key={a.slug} href={`/animal/${a.slug}/`}
+                <Link key={a.slug} href={`/animal/${a.slug}/`} prefetch={false}
                   className="bg-white rounded-xl p-3 text-center border border-gray-100 shadow-sm hover:shadow-md hover:border-primary/30 transition-all group">
                   <div className="text-2xl mb-1">{a.icon}</div>
                   <div className="text-xs font-semibold text-gray-600 group-hover:text-primary">{a.name}</div>

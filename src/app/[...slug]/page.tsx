@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { loadIndex, loadAnimalData, parseSlugDirectly, NAME_TYPES } from "@/lib/data";
 import { getTopAnimals } from "@/lib/data";
 import { getPageTitle, getPageIntro } from "@/lib/titleVariants";
@@ -86,25 +87,11 @@ export default async function NameTypePage({ params }: Props) {
   const { slug } = await params;
   const parsed = parseSlugDirectly(slug);
 
-  if (!parsed) {
-    return (
-      <div className="max-w-7xl mx-auto px-4 py-20 text-center">
-        <h1 className="text-4xl font-bold mb-4">Page Not Found</h1>
-        <Link href="/" className="text-primary font-semibold hover:underline">← Back to Home</Link>
-      </div>
-    );
-  }
+  if (!parsed) notFound();
 
   const { animalSlug, nameType } = parsed;
   const data = await loadAnimalData(animalSlug);
-  if (!data) {
-    return (
-      <div className="max-w-7xl mx-auto px-4 py-20 text-center">
-        <h1 className="text-4xl font-bold mb-4">Animal Not Found</h1>
-        <Link href="/" className="text-primary font-semibold hover:underline">← Back to Home</Link>
-      </div>
-    );
-  }
+  if (!data) notFound();
 
   const categoryLabel = nameType.key === "names" ? undefined : nameType.label;
   const pageTitle = getPageTitle(animalSlug, data.displayName, data.icon, categoryLabel);
@@ -266,6 +253,7 @@ export default async function NameTypePage({ params }: Props) {
             <Link
               key={nt.key}
               href={`/${nt.key === "names" ? `${animalSlug}-names` : `${nt.key}-${animalSlug}-names`}/`}
+              prefetch={false}
               className="bg-white rounded-lg px-4 py-3 text-center font-medium text-gray-700 border border-gray-100 shadow-sm hover:shadow-md hover:border-primary/30 transition-all"
             >
               {nt.emoji} {data.displayName} {nt.label}
@@ -282,6 +270,7 @@ export default async function NameTypePage({ params }: Props) {
             <Link
               key={a.slug}
               href={`/animal/${a.slug}/`}
+              prefetch={false}
               className="bg-white rounded-xl p-4 text-center border border-gray-100 shadow-sm hover:shadow-md hover:border-primary/30 transition-all group"
             >
               <div className="text-3xl mb-1">{a.icon}</div>

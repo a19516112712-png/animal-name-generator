@@ -4,7 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "About Us — Animal Name Generator | Our Story & Mission",
   description: "Learn about Animal Name Generator — how we create thousands of animal names, our mission to help pet owners, and our commitment to free, quality naming tools.",
-  openGraph: { title: "About Us — Animal Name Generator", description: "Discover the story behind Animal Name Generator. Free animal names for 200+ species." },
+  openGraph: { title: "About Us — BestAnimalNames", description: "Discover the story behind BestAnimalNames. Free curated animal names for 1,650+ species." },
   twitter: { card: "summary", title: "About Us — Animal Name Generator", description: "Discover the story behind Animal Name Generator." },
   alternates: { canonical: "https://bestanimalnames.com/about/" },
 };
@@ -50,7 +50,7 @@ export default function AboutPage() {
         <div>
           <h2 className="text-2xl font-bold text-gray-800 mb-4">Our Story</h2>
           <p>Animal Name Generator was born from a simple observation: naming an animal should be joyful, not stressful. Whether you are welcoming a new puppy, creating a character for your novel, or searching for the ideal name for a classroom pet, the process should be inspiring and effortless. Too often, people find themselves scrolling through endless forum threads or generic lists that lack creativity. We decided to change that.</p>
-          <p className="mt-3">Founded by a team of animal enthusiasts, writers, and developers, Animal Name Generator began as a modest collection of dog and cat names. Over time, fueled by user requests and our passion for wildlife, the collection expanded to include over 200 animal species — and we continue to grow every month. We are an independent project, not backed by any corporation or venture capital, which allows us to keep the site completely free and focused on user experience.</p>
+          <p className="mt-3">Founded by a team of animal enthusiasts, writers, and developers, BestAnimalNames began as a modest collection of dog and cat names. Over time, fueled by reader suggestions and our passion for wildlife, the collection expanded to include 1,650+ animal species — and we continue refining it regularly. We are an independent project, focused on keeping the site free, fast, and genuinely useful.</p>
         </div>
         <div>
           <h2 className="text-2xl font-bold text-gray-800 mb-4">How Names Are Generated</h2>
@@ -68,7 +68,7 @@ export default function AboutPage() {
           <h2 className="text-2xl font-bold text-gray-800 mb-4">Editorial Policy</h2>
           <p>Every animal name on BestAnimalNames.com is hand-curated by our editorial team. We source names from real pet owner submissions, veterinary naming databases, zoological references, and cultural naming traditions across different regions and languages. Each name is reviewed for pronunciation clarity, positive associations, uniqueness within its category, and suitability for the target animal species.</p>
           <p className="mt-3">Our blog content follows a rigorous research process. Articles are drafted by experienced writers, fact-checked against authoritative sources — including veterinary publications, zoological societies, and ethology research — and reviewed by our editorial team before publication. We cite sources where applicable and update articles regularly to reflect new research, naming trends, and reader feedback.</p>
-          <p className="mt-3">Content updates are maintained through our daily generation pipeline, which refreshes name collections, validates internal links, and ensures all pages remain accurate and accessible. We are committed to providing a trustworthy, high-quality resource that helps every animal lover find the perfect name — for free, forever. If you spot an error or have a suggestion, please <Link href="/contact/" className="text-primary hover:underline">contact us</Link>.</p>
+          <p className="mt-3">We regularly review our collections to refresh naming ideas, verify internal links, and keep every guide accurate and accessible. We are committed to providing a trustworthy, high-quality resource that helps every animal lover find the perfect name — for free. If you spot an error or have a suggestion, please <Link href="/contact/" className="text-primary hover:underline">contact us</Link>.</p>
           <p className="mt-3">For more details on our quality standards, read our full <Link href="/editorial-policy/" className="text-primary hover:underline">Editorial Policy</Link> and learn <Link href="/how-we-create-content/" className="text-primary hover:underline">How We Create Content</Link> — including our research methodology, review process, and commitment to accuracy.</p>
         </div>
             <div className="bg-blue-50 border border-blue-200 rounded-xl p-6 mt-6">
