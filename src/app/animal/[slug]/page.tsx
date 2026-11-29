@@ -137,9 +137,9 @@ export default async function AnimalPage({ params }: Props) {
 
       {/* Breadcrumb */}
       <nav className="max-w-7xl mx-auto px-4 py-3 text-sm text-gray-500 flex gap-1 flex-wrap" aria-label="Breadcrumb">
-        <Link href="/" className="hover:text-primary">Home</Link>
+        <Link href="/" prefetch={false} className="hover:text-primary">Home</Link>
         <span>/</span>
-        <Link href="/animals/" className="hover:text-primary">All Animals</Link>
+        <Link href="/animals/" prefetch={false} className="hover:text-primary">All Animals</Link>
         <span>/</span>
         <span className="text-gray-800 font-medium">{data.displayName} Names</span>
       </nav>

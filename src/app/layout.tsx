@@ -53,15 +53,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <GoogleAnalytics gaId="G-C9HPD23Y02" />
         <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
           <nav className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4" aria-label="Main navigation">
-            <Link href="/" className="text-lg sm:text-xl font-bold text-primary hover:text-primary-dark transition-colors shrink-0">
+            <Link href="/" prefetch={false} className="text-lg sm:text-xl font-bold text-primary hover:text-primary-dark transition-colors shrink-0">
               🐾 BestAnimalNames
             </Link>
             <div className="flex items-center gap-4 sm:gap-6 text-sm font-medium text-gray-600">
-              <Link href="/animals/" className="hover:text-primary transition-colors">Animals</Link>
-              <Link href="/guides/" className="hover:text-primary transition-colors">Guides</Link>
-              <Link href="/blog/" className="hover:text-primary transition-colors">Blog</Link>
-              <Link href="/about/" className="hidden sm:inline hover:text-primary transition-colors">About</Link>
-              <Link href="/contact/" className="hidden sm:inline hover:text-primary transition-colors">Contact</Link>
+              <Link href="/animals/" prefetch={false} className="hover:text-primary transition-colors">Animals</Link>
+              <Link href="/guides/" prefetch={false} className="hover:text-primary transition-colors">Guides</Link>
+              <Link href="/blog/" prefetch={false} className="hover:text-primary transition-colors">Blog</Link>
+              <Link href="/about/" prefetch={false} className="hidden sm:inline hover:text-primary transition-colors">About</Link>
+              <Link href="/contact/" prefetch={false} className="hidden sm:inline hover:text-primary transition-colors">Contact</Link>
             </div>
           </nav>
         </header>
