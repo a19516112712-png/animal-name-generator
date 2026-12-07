@@ -2,10 +2,10 @@ import { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "About Us — Animal Name Generator | Our Story & Mission",
-  description: "Learn about Animal Name Generator — how we create thousands of animal names, our mission to help pet owners, and our commitment to free, quality naming tools.",
-  openGraph: { title: "About Us — BestAnimalNames", description: "Discover the story behind BestAnimalNames. Free curated animal names for 1,650+ species." },
-  twitter: { card: "summary", title: "About Us — Animal Name Generator", description: "Discover the story behind Animal Name Generator." },
+  title: "About Us — BestAnimalNames | Our Story & Mission",
+  description: "Learn about BestAnimalNames — how we curate thoughtful pet and animal names across 40 flagship species, build practical naming tools, and maintain editorial quality.",
+  openGraph: { title: "About Us — BestAnimalNames", description: "Discover the story behind BestAnimalNames. Curated animal names, naming guides, and interactive tools." },
+  twitter: { card: "summary", title: "About Us — BestAnimalNames", description: "Discover the story behind BestAnimalNames." },
   alternates: { canonical: "https://bestanimalnames.com/about/" },
 };
 
@@ -50,7 +50,7 @@ export default function AboutPage() {
         <div>
           <h2 className="text-2xl font-bold text-gray-800 mb-4">Our Story</h2>
           <p>Animal Name Generator was born from a simple observation: naming an animal should be joyful, not stressful. Whether you are welcoming a new puppy, creating a character for your novel, or searching for the ideal name for a classroom pet, the process should be inspiring and effortless. Too often, people find themselves scrolling through endless forum threads or generic lists that lack creativity. We decided to change that.</p>
-          <p className="mt-3">Founded by a team of animal enthusiasts, writers, and developers, BestAnimalNames began as a modest collection of dog and cat names. Over time, fueled by reader suggestions and our passion for wildlife, the collection expanded to include 1,650+ animal species — and we continue refining it regularly. We are an independent project, focused on keeping the site free, fast, and genuinely useful.</p>
+          <p className="mt-3">Founded by a small team of pet owners, writers, and developers, BestAnimalNames began as a modest collection of dog and cat names. Today we focus on depth over bloat—maintaining 40 flagship animal collections, 8 in-depth naming guides, curated editorial articles, and our interactive Pet Name Finder Studio. We are an independent project dedicated to keeping the site fast, accurate, and 100% free.</p>
         </div>
         <div>
           <h2 className="text-2xl font-bold text-gray-800 mb-4">How Names Are Generated</h2>

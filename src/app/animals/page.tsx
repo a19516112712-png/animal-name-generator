@@ -1,34 +1,36 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
-import { loadIndex } from "@/lib/data";
-import AnimalDirectory from "@/components/AnimalDirectory";
+import { getAllAnimals } from "@/lib/data";
+import AnimalDirectory, { type DirectoryAnimal } from "@/components/AnimalDirectory";
 
 export const metadata: Metadata = {
-  title: "All Animals — Browse 1,650+ Curated Animal Name Generators | BestAnimalNames",
+  title: "All 40 Curated Animal Name Collections — Pets, Wildlife & Fantasy | BestAnimalNames",
   description:
-    "Search and browse our complete directory of 1,650+ animal species. Find curated male, female, cute, funny, and unique names for pets, wildlife, and fantasy creatures.",
+    "Browse our 40 hand-curated animal name collections covering household pets, small mammals, birds, aquarium fish, reptiles, farm animals, wildlife, and mythical creatures.",
   openGraph: {
-    title: "All Animals — BestAnimalNames",
-    description: "Search and browse 1,650+ curated animal name generators with 160+ names each.",
+    title: "All 40 Curated Animal Name Collections — BestAnimalNames",
+    description: "Explore 40 curated animal species guides with 160 names each, sound advice, and naming tips.",
     type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "All Animals — BestAnimalNames",
-    description: "Search 1,650+ curated animal name generators — all free.",
   },
   alternates: { canonical: "https://bestanimalnames.com/animals/" },
 };
 
-export default async function AnimalsPage() {
-  const animals = await loadIndex();
+export default function AnimalsPage() {
+  const all = getAllAnimals();
+  const directoryAnimals: DirectoryAnimal[] = all.map((a) => ({
+    slug: a.slug,
+    name: a.displayName,
+    icon: a.icon,
+    group: a.group,
+    tagline: a.tagline,
+  }));
 
   const collectionSchema = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
-    name: "All Animal Name Generators",
-    description: `Browse ${animals.length}+ animal name generators. Find the perfect name for any pet or animal character.`,
+    name: "Curated Animal Name Collections",
+    description: `Browse ${all.length} hand-curated animal name collections with species-specific naming tips and interactive pickers.`,
     url: "https://bestanimalnames.com/animals/",
     isPartOf: { "@type": "WebSite", name: "BestAnimalNames", url: "https://bestanimalnames.com" },
   };
@@ -48,7 +50,7 @@ export default async function AnimalsPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
 
       <nav className="max-w-7xl mx-auto px-4 py-3 text-sm text-gray-500 flex gap-1 flex-wrap" aria-label="Breadcrumb">
-        <Link href="/" className="hover:text-primary">Home</Link>
+        <Link href="/" prefetch={false} className="hover:text-primary">Home</Link>
         <span>/</span>
         <span className="text-gray-800 font-medium">All Animals</span>
       </nav>
@@ -56,10 +58,10 @@ export default async function AnimalsPage() {
       <section className="bg-gradient-to-br from-primary to-indigo-700 text-white">
         <div className="max-w-7xl mx-auto px-4 py-14 text-center">
           <h1 className="text-4xl md:text-5xl font-extrabold mb-4">
-            🐾 All {animals.length} Animals
+            🐾 {all.length} Curated Animal Name Collections
           </h1>
           <p className="text-indigo-100 text-lg max-w-2xl mx-auto">
-            Search or filter by letter to find any species. Every animal page includes 160+ curated names across 8 styles, an interactive picker, and practical naming tips.
+            Every collection is editorially curated with 160 categorized names, standout name meanings, sound &amp; recall guidance, and an interactive picker.
           </p>
         </div>
       </section>
@@ -67,11 +69,11 @@ export default async function AnimalsPage() {
       <Suspense
         fallback={
           <div className="max-w-7xl mx-auto px-4 py-10 text-center text-gray-500">
-            Loading {animals.length} animals...
+            Loading {all.length} species...
           </div>
         }
       >
-        <AnimalDirectory animals={animals} />
+        <AnimalDirectory animals={directoryAnimals} />
       </Suspense>
     </>
   );

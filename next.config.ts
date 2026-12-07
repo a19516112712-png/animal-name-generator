@@ -1,16 +1,5 @@
 import type { NextConfig } from "next";
 
-const LEGACY_CATEGORY_SLUGS = [
-  "funny-animal-names",
-  "cute-animal-names",
-  "male-animal-names",
-  "female-animal-names",
-  "fantasy-animal-names",
-  "baby-animal-names",
-  "cool-animal-names",
-  "unique-animal-names",
-];
-
 const nextConfig: NextConfig = {
   trailingSlash: true,
   images: { unoptimized: true },
@@ -34,42 +23,6 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
         ],
       },
-    ];
-  },
-  async redirects() {
-    return [
-      {
-        source: "/terms-of-service",
-        destination: "/terms/",
-        permanent: true,
-      },
-      {
-        source: "/terms-of-service/",
-        destination: "/terms/",
-        permanent: true,
-      },
-      {
-        source: "/animal/:slug+/facts/",
-        destination: "/animal/:slug*/",
-        permanent: true,
-      },
-      {
-        source: "/animal/:slug+/facts",
-        destination: "/animal/:slug*/",
-        permanent: true,
-      },
-      ...LEGACY_CATEGORY_SLUGS.flatMap((slug) => [
-        {
-          source: `/${slug}`,
-          destination: "/animals/",
-          permanent: true,
-        },
-        {
-          source: `/${slug}/`,
-          destination: "/animals/",
-          permanent: true,
-        },
-      ]),
     ];
   },
 };

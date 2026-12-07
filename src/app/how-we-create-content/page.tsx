@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "How We Create Content — BestAnimalNames.com | Behind the Scenes",
-  description: "A behind-the-scenes look at how BestAnimalNames.com researches animal names, writes blog articles, and maintains accuracy across 1,650+ animal species.",
+  description: "A behind-the-scenes look at how BestAnimalNames.com researches animal names, writes practical naming guides, and maintains editorial quality across our flagship collections.",
   openGraph: { title: "How We Create Content — BestAnimalNames.com", description: "Behind the scenes: how we research, write, and maintain animal naming content." },
   twitter: { card: "summary", title: "How We Create Content — BestAnimalNames.com", description: "Behind the scenes of our content creation process." },
   alternates: { canonical: "https://bestanimalnames.com/how-we-create-content/" },
@@ -38,7 +38,7 @@ export default function HowWeCreateContentPage() {
 
         <div>
           <h2 className="text-2xl font-bold text-gray-800 mb-4">Overview</h2>
-          <p>BestAnimalNames.com covers 1,650+ animal species, 200+ curated naming guides, and 210+ in-depth blog articles. Creating and maintaining this library while ensuring accuracy requires a disciplined editorial process. Here is how we do it.</p>
+          <p>BestAnimalNames.com focuses on depth and usefulness rather than volume—maintaining 40 flagship animal species collections, 8 comprehensive naming guides, curated editorial blog articles, and our interactive Pet Name Finder Studio. Here is how every page is created and reviewed.</p>
           <p className="mt-3">Every piece of content on this site goes through three distinct phases: <strong>Research</strong>, <strong>Creation</strong>, and <strong>Review</strong>. Nothing is published without passing all three gates.</p>
         </div>
 

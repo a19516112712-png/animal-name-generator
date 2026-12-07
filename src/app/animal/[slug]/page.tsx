@@ -1,46 +1,47 @@
-import { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getPopularAnimals, getTopAnimals, loadAnimalData, loadIndex, NAME_TYPES } from "@/lib/data";
-import { getPageTitle, getPageIntro, getMetaDescription } from "@/lib/titleVariants";
-import AdSlot from "@/components/AdSlot";
+import {
+  FLAGSHIP_SLUGS,
+  NAME_CATEGORIES,
+  getAnimalBySlug,
+  getGuideBySlug,
+  getRelatedAnimals,
+} from "@/lib/data";
 import InteractiveNamePicker from "@/components/InteractiveNamePicker";
-import type { AnimalData, AnimalIndex } from "@/lib/data";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export async function generateStaticParams() {
-  return (await getTopAnimals(100)).map((a) => ({ slug: a.slug }));
-}
+export const dynamicParams = false;
 
-export const dynamicParams = true;
+export function generateStaticParams() {
+  return FLAGSHIP_SLUGS.map((slug) => ({ slug }));
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const data = await loadAnimalData(slug);
-  if (!data) return { title: "Animal Not Found" };
-  const title = getPageTitle(slug, data.displayName, data.icon);
-  const description = getMetaDescription(slug, data.displayName);
+  const animal = getAnimalBySlug(slug);
+  if (!animal) return { title: "Not Found", robots: { index: false, follow: true } };
+
+  const title = `${animal.displayName} Names: 160 Curated Ideas, Meanings & Naming Tips ${animal.icon} | BestAnimalNames`;
+  const description = `${animal.tagline} Explore 160 handpicked ${animal.displayName.toLowerCase()} names across 8 styles with species-specific naming advice and an interactive picker.`;
+
   return {
     title,
     description,
     openGraph: { title, description, type: "website" },
     twitter: { card: "summary_large_image", title, description },
     alternates: { canonical: `https://bestanimalnames.com/animal/${slug}/` },
-    other: {
-      "pinterest-rich-pin": "true",
-      ...(data.pinterestTitle ? { "og:see_also": `https://bestanimalnames.com/animal/${slug}/` } : {}),
-    },
   };
 }
 
 function NameGrid({ names }: { names: string[] }) {
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-      {names.map((name, idx) => (
+    <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2.5">
+      {names.map((name) => (
         <div
-          key={idx}
-          className="bg-white/80 rounded-lg px-4 py-3 text-center font-medium text-gray-800 shadow-sm hover:shadow-md hover:scale-[1.02] transition-all"
+          key={name}
+          className="bg-white rounded-lg px-3.5 py-2.5 text-center text-sm font-semibold text-gray-800 border border-gray-100 shadow-2xs"
         >
           {name}
         </div>
@@ -49,55 +50,20 @@ function NameGrid({ names }: { names: string[] }) {
   );
 }
 
-/**
- * Deterministic related animals — no sort(), no random, O(n) linear scan.
- * Uses a hash of the current slug to pick a starting offset, then walks
- * the array sequentially. This gives each animal a stable set of "related"
- * animals without the CPU cost of sorting ~989 items on every request.
- */
-function getRelated(all: AnimalIndex[], current: string, count: number): AnimalIndex[] {
-  // Simple hash: sum of char codes
-  let hash = 0;
-  for (let i = 0; i < current.length; i++) {
-    hash = ((hash << 5) - hash) + current.charCodeAt(i);
-    hash |= 0;
-  }
-  const offset = Math.abs(hash) % all.length;
-  const result: AnimalIndex[] = [];
-  for (let i = 0; i < all.length && result.length < count; i++) {
-    const idx = (offset + i) % all.length;
-    if (all[idx].slug !== current) {
-      result.push(all[idx]);
-    }
-  }
-  return result;
-}
-
 export default async function AnimalPage({ params }: Props) {
   const { slug } = await params;
-  const data = await loadAnimalData(slug);
+  const animal = getAnimalBySlug(slug);
+  if (!animal) notFound();
 
-  if (!data) notFound();
+  const relatedAnimals = getRelatedAnimals(slug, 8);
+  const relatedGuide = getGuideBySlug(animal.relatedGuideSlug);
 
-  const pageTitle = getPageTitle(slug, data.displayName, data.icon);
-  const pageIntro = getPageIntro(slug, data.displayName, data.icon);
-
-  // Flatten all names and build category groups for the interactive picker
-  const allNames: string[] = [
-    ...data.maleNames, ...data.femaleNames, ...data.cuteNames, ...data.funnyNames,
-    ...data.fantasyNames, ...data.uniqueNames, ...data.coolNames, ...data.babyNames,
-  ];
-
-  const pickerCategories = [
-    { key: "male", label: "♂️ Male", names: data.maleNames },
-    { key: "female", label: "♀️ Female", names: data.femaleNames },
-    { key: "cute", label: "💕 Cute", names: data.cuteNames },
-    { key: "funny", label: "😂 Funny", names: data.funnyNames },
-    { key: "unique", label: "🌟 Unique", names: data.uniqueNames },
-    { key: "cool", label: "😎 Cool", names: data.coolNames },
-    { key: "fantasy", label: "🧙 Fantasy", names: data.fantasyNames },
-    { key: "baby", label: "🍼 Baby", names: data.babyNames },
-  ];
+  const allNames: string[] = NAME_CATEGORIES.flatMap((cat) => animal[cat.field] as string[]);
+  const pickerCategories = NAME_CATEGORIES.map((cat) => ({
+    key: cat.key,
+    label: `${cat.emoji} ${cat.shortLabel}`,
+    names: animal[cat.field] as string[],
+  }));
 
   const breadcrumbSchema = {
     "@context": "https://schema.org",
@@ -105,30 +71,19 @@ export default async function AnimalPage({ params }: Props) {
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: "https://bestanimalnames.com/" },
       { "@type": "ListItem", position: 2, name: "All Animals", item: "https://bestanimalnames.com/animals/" },
-      { "@type": "ListItem", position: 3, name: `${data.displayName} Names`, item: `https://bestanimalnames.com/animal/${slug}/` },
+      { "@type": "ListItem", position: 3, name: `${animal.displayName} Names`, item: `https://bestanimalnames.com/animal/${slug}/` },
     ],
   };
 
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: data.faq.map((item) => ({
+    mainEntity: animal.faq.map((item) => ({
       "@type": "Question",
       name: item.q,
       acceptedAnswer: { "@type": "Answer", text: item.a },
     })),
   };
-
-  const nameSections: { key: string; label: string; emoji: string; names: string[]; bg: string }[] = [
-    { key: "male", label: "Male Names", emoji: "♂️", names: data.maleNames, bg: "bg-blue-50" },
-    { key: "female", label: "Female Names", emoji: "♀️", names: data.femaleNames, bg: "bg-pink-50" },
-    { key: "cute", label: "Cute Names", emoji: "💕", names: data.cuteNames, bg: "bg-purple-50" },
-    { key: "funny", label: "Funny Names", emoji: "😂", names: data.funnyNames, bg: "bg-yellow-50" },
-    { key: "fantasy", label: "Fantasy Names", emoji: "🧙", names: data.fantasyNames, bg: "bg-indigo-50" },
-    { key: "unique", label: "Unique Names", emoji: "🌟", names: data.uniqueNames, bg: "bg-teal-50" },
-    { key: "cool", label: "Cool Names", emoji: "😎", names: data.coolNames, bg: "bg-slate-50" },
-    { key: "baby", label: "Baby Names", emoji: "🍼", names: data.babyNames, bg: "bg-rose-50" },
-  ];
 
   return (
     <>
@@ -141,156 +96,195 @@ export default async function AnimalPage({ params }: Props) {
         <span>/</span>
         <Link href="/animals/" prefetch={false} className="hover:text-primary">All Animals</Link>
         <span>/</span>
-        <span className="text-gray-800 font-medium">{data.displayName} Names</span>
+        <span className="text-gray-800 font-medium">{animal.displayName} Names</span>
       </nav>
 
       {/* Hero */}
-      <section className="bg-gradient-to-br from-primary to-indigo-700 text-white">
-        <div className="max-w-7xl mx-auto px-4 py-10 md:py-14 text-center">
-          <p className="text-indigo-200 text-sm mb-2">{data.icon} {data.displayName} Name Generator</p>
-          <h1 className="text-3xl md:text-5xl font-extrabold mb-4">{pageTitle}</h1>
-          <p className="text-indigo-100 text-lg max-w-3xl mx-auto">{pageIntro}</p>
+      <section className="bg-gradient-to-br from-primary via-indigo-600 to-purple-700 text-white">
+        <div className="max-w-5xl mx-auto px-4 py-12 md:py-16 text-center">
+          <span className="inline-block bg-white/15 text-indigo-100 text-xs font-semibold uppercase tracking-wider px-3.5 py-1 rounded-full mb-3">
+            {animal.icon} {animal.group}
+          </span>
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold mb-4 leading-tight">
+            {animal.displayName} Names: {allNames.length} Curated Ideas &amp; Naming Guide {animal.icon}
+          </h1>
+          <p className="text-indigo-100 text-base sm:text-lg max-w-3xl mx-auto leading-relaxed">
+            {animal.tagline}
+          </p>
         </div>
       </section>
 
-      {/* ─── INTERACTIVE NAME PICKER (Above the Fold) ─── */}
+      {/* Interactive Name Picker */}
       <section className="max-w-3xl mx-auto px-4 -mt-6 relative z-10 mb-10">
         <InteractiveNamePicker
           allNames={allNames}
-          animalName={data.displayName}
-          icon={data.icon}
+          animalName={animal.displayName}
+          icon={animal.icon}
           categories={pickerCategories}
         />
       </section>
 
-      {/* Name Category Sections */}
-      <section className="max-w-7xl mx-auto px-4 py-10">
-        <AdSlot position="hero" />
-        <div className="space-y-8">
-          {nameSections.map((section) => (
-            <div key={section.key} id={section.key}>
-              <div className={`${section.bg} rounded-2xl p-6 shadow-sm border border-gray-100`}>
-                <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
-                  {section.emoji} {section.label} for {data.displayName}s
-                </h2>
-                <NameGrid names={section.names} />
-              </div>
+      {/* Editorial Species Overview + Sound Advice */}
+      <section className="max-w-5xl mx-auto px-4 py-6">
+        <div className="bg-white rounded-2xl p-6 sm:p-8 border border-gray-100 shadow-xs space-y-5">
+          <h2 className="text-2xl font-bold text-gray-900">
+            What Makes a Great {animal.displayName} Name?
+          </h2>
+          <p className="text-gray-700 leading-relaxed">{animal.aboutSpecies}</p>
+          <div className="bg-indigo-50/80 border border-indigo-100 rounded-xl p-4 text-sm text-indigo-950">
+            <strong className="font-semibold">🔊 Sound &amp; Style Tip:</strong> {animal.soundAdvice}
+          </div>
+
+          {/* Standout Highlights with Meanings */}
+          <div className="pt-2">
+            <h3 className="text-lg font-bold text-gray-900 mb-3">
+              ✨ Editor&apos;s Standout {animal.displayName} Name Picks
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              {animal.highlights.map((h) => (
+                <div key={h.name} className="bg-gray-50 rounded-xl p-4 border border-gray-100">
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <span className="font-bold text-gray-900 text-base">{h.name}</span>
+                    <span className="text-xs font-semibold text-primary bg-primary/10 px-2.5 py-0.5 rounded-full">
+                      {h.vibe}
+                    </span>
+                  </div>
+                  <p className="text-sm text-gray-600 leading-relaxed">{h.meaning}</p>
+                </div>
+              ))}
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Quick Jump Anchor Bar */}
+      <section className="max-w-5xl mx-auto px-4 pt-4">
+        <div className="flex flex-wrap gap-2 justify-center">
+          {NAME_CATEGORIES.map((cat) => (
+            <a
+              key={cat.key}
+              href={`#${cat.key}`}
+              className="bg-white border border-gray-200 hover:border-primary hover:text-primary text-gray-700 text-xs font-semibold px-3.5 py-2 rounded-full transition-colors"
+            >
+              {cat.emoji} {cat.label}
+            </a>
           ))}
         </div>
-        <AdSlot position="content" />
       </section>
 
-      {/* FAQ Section */}
-      {data.faq && data.faq.length > 0 && (
-        <section className="max-w-3xl mx-auto px-4 py-12">
-          <h2 className="text-2xl font-bold text-center mb-8">
-            ❓ Frequently Asked Questions About {data.displayName} Names
+      {/* 8 Categorized Name Grids */}
+      <section className="max-w-5xl mx-auto px-4 py-8 space-y-6">
+        {NAME_CATEGORIES.map((cat) => {
+          const names = animal[cat.field] as string[];
+          return (
+            <div key={cat.key} id={cat.key} className="scroll-mt-20">
+              <div className={`${cat.bg} rounded-2xl p-6 border border-gray-100`}>
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
+                    <span>{cat.emoji}</span>
+                    <span>
+                      {cat.label} for {animal.displayName}s
+                    </span>
+                  </h2>
+                  <span className="text-xs font-semibold text-gray-500">{names.length} picks</span>
+                </div>
+                <NameGrid names={names} />
+              </div>
+            </div>
+          );
+        })}
+      </section>
+
+      {/* Filter by Letter/Syllable CTA (replaces old thin /startswith/ & /length/ pages) */}
+      <section className="max-w-5xl mx-auto px-4 py-4">
+        <div className="bg-gradient-to-r from-indigo-50 to-purple-50 rounded-2xl p-6 sm:p-8 border border-indigo-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div>
+            <h2 className="text-xl font-bold text-gray-900 mb-1">
+              Want to Filter {animal.displayName} Names by Starting Letter or Syllables?
+            </h2>
+            <p className="text-sm text-gray-600">
+              Use our interactive Pet Name Finder Studio to narrow by 1–2 syllables, starting letter A–Z, and build a saved shortlist.
+            </p>
+          </div>
+          <Link
+            href="/name-finder/"
+            prefetch={false}
+            className="bg-primary text-white font-bold px-6 py-3 rounded-full hover:bg-primary-dark transition-colors shrink-0"
+          >
+            Open Name Finder →
+          </Link>
+        </div>
+      </section>
+
+      {/* Species-Specific Naming Tips */}
+      <section className="max-w-5xl mx-auto px-4 py-8">
+        <div className="bg-white rounded-2xl p-6 sm:p-8 border border-gray-100 shadow-xs">
+          <h2 className="text-2xl font-bold text-gray-900 mb-5">
+            📖 Practical Tips for Naming Your {animal.displayName}
           </h2>
-          <div className="space-y-3">
-            {data.faq.map((item, idx) => (
-              <details key={idx} className="bg-white rounded-xl p-5 shadow-sm border border-gray-100 group">
-                <summary className="font-semibold text-gray-800 cursor-pointer group-open:text-primary">
-                  {item.q}
-                </summary>
-                <p className="mt-3 text-gray-600 leading-relaxed">{item.a}</p>
-              </details>
+          <ol className="space-y-3.5">
+            {animal.namingTips.map((tip, idx) => (
+              <li key={idx} className="flex gap-3.5 text-gray-700 leading-relaxed">
+                <span className="w-7 h-7 rounded-full bg-primary/10 text-primary font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">
+                  {idx + 1}
+                </span>
+                <span>{tip}</span>
+              </li>
             ))}
-          </div>
-        </section>
-      )}
-
-      {/* Naming Guide */}
-      {data.namingGuide && data.namingGuide.length > 0 && (
-        <section className="max-w-3xl mx-auto px-4 py-12">
-          <h2 className="text-2xl font-bold text-center mb-8">📖 {data.displayName} Naming Guide</h2>
-          <div className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100">
-            <ul className="space-y-3">
-              {data.namingGuide.map((tip, idx) => (
-                <li key={idx} className="flex gap-3 text-gray-700">
-                  <span className="text-primary font-bold text-lg">0{idx + 1}</span>
-                  <span>{tip}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      )}
-
-      {/* Category Links + Related + Letter/Length nav */}
-      <section className="max-w-7xl mx-auto px-4 py-10 space-y-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {/* Other Name Categories */}
-          <div>
-            <h2 className="text-2xl font-bold text-center mb-6">🔗 {data.displayName} Name Categories</h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-              {NAME_TYPES.map((nt) => (
-                <Link
-                  key={nt.key}
-                  href={`/${nt.key === "names" ? `${slug}-names` : `${nt.key}-${slug}-names`}/`}
-                  prefetch={false}
-                  className="bg-white rounded-lg px-4 py-3 text-center text-sm font-medium text-gray-700 border border-gray-100 hover:border-primary hover:text-primary transition-all"
-                >
-                  {nt.emoji} {data.displayName} {nt.label}
-                </Link>
-              ))}
+          </ol>
+          {relatedGuide && (
+            <div className="mt-6 pt-5 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="text-sm text-gray-600">
+                <span className="font-semibold text-gray-800">Recommended Deep-Dive Guide:</span>{" "}
+                {relatedGuide.icon} {relatedGuide.title}
+              </div>
+              <Link
+                href={`/guide/${relatedGuide.slug}/`}
+                prefetch={false}
+                className="text-sm font-semibold text-primary hover:underline shrink-0"
+              >
+                Read Full Guide →
+              </Link>
             </div>
-          </div>
-
-          {/* Popular Animals */}
-          <div>
-            <h2 className="text-2xl font-bold text-center mb-6">⭐ Popular Animals</h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
-              {getRelated(getPopularAnimals(), slug, 10).map((a) => (
-                <Link
-                  key={a.slug}
-                  href={`/animal/${a.slug}/`}
-                  prefetch={false}
-                  className="bg-white rounded-xl p-3 text-center border border-gray-100 shadow-sm hover:shadow-md hover:border-primary/30 transition-all group"
-                >
-                  <div className="text-2xl mb-1">{a.icon}</div>
-                  <div className="text-xs font-semibold text-gray-700 group-hover:text-primary truncate">{a.name}</div>
-                </Link>
-              ))}
-            </div>
-          </div>
+          )}
         </div>
       </section>
 
-      {/* Browse by Letter */}
-      <section className="max-w-4xl mx-auto px-4 py-6">
-        <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-          <h2 className="text-xl font-bold mb-4">🔤 Browse {data.displayName} Names by Letter</h2>
-          <p className="text-gray-600 text-sm mb-4">
-            Looking for {data.displayName.toLowerCase()} names that start with a specific letter?
-            Browse our complete A-Z collection:
-          </p>
-          <div className="grid grid-cols-6 sm:grid-cols-9 md:grid-cols-13 gap-1.5">
-            {"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(l => (
-              <Link key={l} href={`/startswith/${l}/${slug}/`} prefetch={false}
-                className="bg-gray-50 hover:bg-primary/10 rounded-lg py-2 text-center text-sm font-bold text-gray-700 hover:text-primary transition-colors">
-                {l}
-              </Link>
-            ))}
-          </div>
+      {/* Species-Specific FAQs */}
+      <section className="max-w-5xl mx-auto px-4 py-6">
+        <h2 className="text-2xl font-bold text-gray-900 mb-5">
+          ❓ {animal.displayName} Naming FAQ
+        </h2>
+        <div className="space-y-3">
+          {animal.faq.map((item, idx) => (
+            <details key={idx} className="bg-white rounded-xl p-5 border border-gray-100 shadow-2xs group" open={idx === 0}>
+              <summary className="font-semibold text-gray-900 cursor-pointer group-open:text-primary">
+                {item.q}
+              </summary>
+              <p className="mt-3 text-gray-600 leading-relaxed text-sm">{item.a}</p>
+            </details>
+          ))}
         </div>
       </section>
 
-      {/* Browse by Length */}
-      <section className="max-w-4xl mx-auto px-4 py-6 mb-12">
-        <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-          <h2 className="text-xl font-bold mb-4">📏 Browse {data.displayName} Names by Length</h2>
-          <p className="text-gray-600 text-sm mb-4">
-            Prefer names of a specific length? Find short and sweet or longer distinctive names:
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {[3,4,5,6,7,8,9,10].map(n => (
-              <Link key={n} href={`/length/${n}/${slug}/`} prefetch={false}
-                className="bg-gray-50 hover:bg-emerald-50 rounded-lg px-4 py-2 text-center text-sm font-semibold text-gray-700 hover:text-emerald-700 transition-colors">
-                {n} Letters
-              </Link>
-            ))}
-          </div>
+      {/* Related Animals */}
+      <section className="max-w-5xl mx-auto px-4 py-10 mb-6">
+        <h2 className="text-2xl font-bold text-gray-900 mb-5">🐾 Related Animal Name Collections</h2>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+          {relatedAnimals.map((rel) => (
+            <Link
+              key={rel.slug}
+              href={`/animal/${rel.slug}/`}
+              prefetch={false}
+              className="bg-white rounded-xl p-4 text-center border border-gray-100 shadow-2xs hover:shadow-md hover:border-primary/30 transition-all group"
+            >
+              <div className="text-3xl mb-1.5">{rel.icon}</div>
+              <div className="text-sm font-bold text-gray-800 group-hover:text-primary">
+                {rel.displayName} Names
+              </div>
+              <div className="text-xs text-gray-400 mt-0.5">{rel.group}</div>
+            </Link>
+          ))}
         </div>
       </section>
     </>

@@ -1,11 +1,22 @@
-import { kvGet, kvGetArray } from "@/lib/kv";
+import flagshipNamesRaw from "@/data/flagship-names.json";
+import {
+  ANIMAL_GROUPS,
+  FLAGSHIP_PROFILES,
+  FLAGSHIP_SLUGS,
+  type AnimalGroup,
+  type NameHighlight,
+  type SpeciesProfile,
+} from "@/data/flagship-profiles";
+import { GUIDES, type GuideArticle } from "@/data/guides-content";
+import { BLOG_POSTS, type BlogArticle } from "@/data/blog-content";
 
-export interface AnimalData {
+export type { AnimalGroup, NameHighlight, SpeciesProfile, GuideArticle, BlogArticle };
+export { ANIMAL_GROUPS, FLAGSHIP_SLUGS };
+
+export interface RawAnimalNames {
   slug: string;
   displayName: string;
   icon: string;
-  description: string;
-  metaDescription: string;
   maleNames: string[];
   femaleNames: string[];
   cuteNames: string[];
@@ -14,317 +25,106 @@ export interface AnimalData {
   uniqueNames: string[];
   coolNames: string[];
   babyNames: string[];
+}
+
+export interface FlagshipAnimal extends RawAnimalNames {
+  group: AnimalGroup;
+  tagline: string;
+  aboutSpecies: string;
+  soundAdvice: string;
+  namingTips: string[];
+  highlights: NameHighlight[];
   faq: { q: string; a: string }[];
-  seoTitle: string;
-  seoDescription: string;
-  namingGuide: string[];
-  pinterestTitle?: string;
-  pinterestDescription?: string;
-  pinterestKeywords?: string[];
-  pinterestPins?: { title: string; description: string }[];
+  relatedGuideSlug: string;
 }
 
-export interface AnimalIndex {
-  slug: string;
-  name: string;
-  icon: string;
-}
-
-export interface NameType {
-  key: string;
+export interface NameCategoryMeta {
+  key: "male" | "female" | "cute" | "funny" | "fantasy" | "unique" | "cool" | "baby";
   label: string;
+  shortLabel: string;
   emoji: string;
-  seoTitleSuffix: string;
-  seoDescPrefix: string;
-  field: keyof AnimalData;
+  field: keyof RawAnimalNames;
+  bg: string;
 }
 
-export const NAME_TYPES: NameType[] = [
-  { key: "names", label: "Names", emoji: "📛", seoTitleSuffix: "Name Generator", seoDescPrefix: "Discover the perfect", field: "maleNames" },
-  { key: "male", label: "Male Names", emoji: "♂️", seoTitleSuffix: "Male Name Generator", seoDescPrefix: "Strong and bold", field: "maleNames" },
-  { key: "female", label: "Female Names", emoji: "♀️", seoTitleSuffix: "Female Name Generator", seoDescPrefix: "Beautiful and graceful", field: "femaleNames" },
-  { key: "cute", label: "Cute Names", emoji: "💕", seoTitleSuffix: "Cute Name Generator", seoDescPrefix: "Adorable and sweet", field: "cuteNames" },
-  { key: "funny", label: "Funny Names", emoji: "😂", seoTitleSuffix: "Funny Name Generator", seoDescPrefix: "Hilarious and witty", field: "funnyNames" },
-  { key: "fantasy", label: "Fantasy Names", emoji: "🧙", seoTitleSuffix: "Fantasy Name Generator", seoDescPrefix: "Magical and mythical", field: "fantasyNames" },
-  { key: "unique", label: "Unique Names", emoji: "🌟", seoTitleSuffix: "Unique Name Generator", seoDescPrefix: "One-of-a-kind and rare", field: "uniqueNames" },
-  { key: "cool", label: "Cool Names", emoji: "😎", seoTitleSuffix: "Cool Name Generator", seoDescPrefix: "Stylish and trendy", field: "coolNames" },
-  { key: "baby", label: "Baby Names", emoji: "🍼", seoTitleSuffix: "Baby Name Generator", seoDescPrefix: "Tiny and precious", field: "babyNames" },
+export const NAME_CATEGORIES: NameCategoryMeta[] = [
+  { key: "male", label: "Male Names", shortLabel: "Male", emoji: "♂️", field: "maleNames", bg: "bg-blue-50/70" },
+  { key: "female", label: "Female Names", shortLabel: "Female", emoji: "♀️", field: "femaleNames", bg: "bg-pink-50/70" },
+  { key: "cute", label: "Cute Names", shortLabel: "Cute", emoji: "💕", field: "cuteNames", bg: "bg-purple-50/70" },
+  { key: "funny", label: "Funny Names", shortLabel: "Funny", emoji: "😂", field: "funnyNames", bg: "bg-amber-50/70" },
+  { key: "unique", label: "Unique Names", shortLabel: "Unique", emoji: "🌟", field: "uniqueNames", bg: "bg-teal-50/70" },
+  { key: "cool", label: "Cool Names", shortLabel: "Cool", emoji: "😎", field: "coolNames", bg: "bg-slate-100/80" },
+  { key: "fantasy", label: "Fantasy Names", shortLabel: "Fantasy", emoji: "🧙", field: "fantasyNames", bg: "bg-indigo-50/70" },
+  { key: "baby", label: "Baby Names", shortLabel: "Baby", emoji: "🍼", field: "babyNames", bg: "bg-rose-50/70" },
 ];
 
-// Pre-built set for O(1) popular-slug lookup
-const POPULAR_SLUG_SET = new Set([
-  "dog", "cat", "fox", "bear", "rabbit", "hamster", "horse", "parrot",
-  "turtle", "fish", "snake", "bird", "lion", "tiger", "wolf", "elephant",
-  "panda", "dolphin", "penguin", "butterfly", "owl", "hedgehog",
-  "guinea-pig", "ferret", "chinchilla", "frog", "gecko", "dragon",
-  "unicorn", "phoenix",
-]);
+const RAW_MAP = flagshipNamesRaw as Record<string, RawAnimalNames>;
 
-/**
- * Small hardcoded list of popular animals used by "related animals" grids
- * on detail pages. Replaces loadIndex() (989 items) with a tiny static array.
- */
-const POPULAR_ANIMALS: AnimalIndex[] = [
-  { slug: "dog", name: "Dog", icon: "🐶" },
-  { slug: "cat", name: "Cat", icon: "🐱" },
-  { slug: "fox", name: "Fox", icon: "🦊" },
-  { slug: "bear", name: "Bear", icon: "🐻" },
-  { slug: "rabbit", name: "Rabbit", icon: "🐰" },
-  { slug: "hamster", name: "Hamster", icon: "🐹" },
-  { slug: "horse", name: "Horse", icon: "🐴" },
-  { slug: "parrot", name: "Parrot", icon: "🦜" },
-  { slug: "turtle", name: "Turtle", icon: "🐢" },
-  { slug: "fish", name: "Fish", icon: "🐟" },
-  { slug: "snake", name: "Snake", icon: "🐍" },
-  { slug: "bird", name: "Bird", icon: "🐦" },
-  { slug: "lion", name: "Lion", icon: "🦁" },
-  { slug: "tiger", name: "Tiger", icon: "🐯" },
-  { slug: "wolf", name: "Wolf", icon: "🐺" },
-  { slug: "elephant", name: "Elephant", icon: "🐘" },
-  { slug: "panda", name: "Panda", icon: "🐼" },
-  { slug: "dolphin", name: "Dolphin", icon: "🐬" },
-  { slug: "penguin", name: "Penguin", icon: "🐧" },
-  { slug: "butterfly", name: "Butterfly", icon: "🦋" },
-  { slug: "owl", name: "Owl", icon: "🦉" },
-  { slug: "hedgehog", name: "Hedgehog", icon: "🦔" },
-  { slug: "guinea-pig", name: "Guinea Pig", icon: "🐹" },
-  { slug: "ferret", name: "Ferret", icon: "🦡" },
-  { slug: "chinchilla", name: "Chinchilla", icon: "🐭" },
-  { slug: "frog", name: "Frog", icon: "🐸" },
-  { slug: "gecko", name: "Gecko", icon: "🦎" },
-  { slug: "dragon", name: "Dragon", icon: "🐲" },
-  { slug: "unicorn", name: "Unicorn", icon: "🦄" },
-  { slug: "phoenix", name: "Phoenix", icon: "🔥" },
-];
+const ALL_ANIMALS_LIST: FlagshipAnimal[] = FLAGSHIP_SLUGS.map((slug) => {
+  const raw = RAW_MAP[slug];
+  const profile = FLAGSHIP_PROFILES[slug];
+  return {
+    ...raw,
+    ...profile,
+  };
+});
 
-export async function loadAnimalData(slug: string): Promise<AnimalData | null> {
-  return await kvGet<AnimalData>(`animals/${slug}`);
+const ANIMAL_MAP = new Map<string, FlagshipAnimal>(ALL_ANIMALS_LIST.map((a) => [a.slug, a]));
+
+export function getAllAnimals(): FlagshipAnimal[] {
+  return ALL_ANIMALS_LIST;
 }
 
-export async function loadIndex(): Promise<AnimalIndex[]> {
-  return await kvGetArray<AnimalIndex>("animals/index");
+export function getAnimalBySlug(slug: string): FlagshipAnimal | null {
+  return ANIMAL_MAP.get(slug) ?? null;
 }
 
-/**
- * Returns the first `count` animals, with POPULAR_SLUG_SET members
- * prioritized to the front.
- */
-export async function getTopAnimals(count: number): Promise<AnimalIndex[]> {
-  const all = await loadIndex();
-  const popular: AnimalIndex[] = [];
-  const rest: AnimalIndex[] = [];
-  for (const a of all) {
-    if (POPULAR_SLUG_SET.has(a.slug)) {
-      popular.push(a);
-    } else {
-      rest.push(a);
+export function getAnimalsByGroup(group: AnimalGroup): FlagshipAnimal[] {
+  return ALL_ANIMALS_LIST.filter((a) => a.group === group);
+}
+
+export function getRelatedAnimals(slug: string, count = 8): FlagshipAnimal[] {
+  const current = ANIMAL_MAP.get(slug);
+  if (!current) return ALL_ANIMALS_LIST.slice(0, count);
+  const sameGroup = ALL_ANIMALS_LIST.filter((a) => a.group === current.group && a.slug !== slug);
+  const others = ALL_ANIMALS_LIST.filter((a) => a.group !== current.group);
+  return [...sameGroup, ...others].slice(0, count);
+}
+
+export function getTotalCuratedNameCount(): number {
+  let total = 0;
+  for (const animal of ALL_ANIMALS_LIST) {
+    for (const cat of NAME_CATEGORIES) {
+      total += (animal[cat.field] as string[]).length;
     }
   }
-  while (popular.length < count && rest.length > 0) {
-    popular.push(rest.shift()!);
-  }
-  return popular.slice(0, count);
+  return total;
 }
 
-/**
- * Get a small hardcoded list of popular animals for related-animals grids.
- * Replaces loadIndex() which loads ~989 items from KV.
- */
-export function getPopularAnimals(): AnimalIndex[] {
-  return POPULAR_ANIMALS;
+export function getAllGuides(): GuideArticle[] {
+  return GUIDES;
 }
 
-export async function loadPopularAnimals(): Promise<AnimalIndex[]> {
-  const all = await loadIndex();
-  // Use pre-built set for O(1) membership check — avoids nested .find() on 989 items
-  const popular: AnimalIndex[] = [];
-  for (const a of all) {
-    if (POPULAR_SLUG_SET.has(a.slug)) {
-      popular.push(a);
-    }
-  }
-  // Fill remaining slots with non-popular animals (deterministic, no sort)
-  for (const a of all) {
-    if (popular.length >= 100 && popular.length < all.length) {
-      popular.push(a);
-    }
-  }
-  return popular;
+export function getGuideBySlug(slug: string): GuideArticle | null {
+  return GUIDES.find((g) => g.slug === slug) ?? null;
 }
 
-export function parseNameTypeSlugFromIndex(allAnimals: AnimalIndex[], slugSegments: string[]): { animalSlug: string; nameType: NameType } | null {
-  const fullPath = slugSegments.join("/");
-  for (const animal of allAnimals) {
-    for (const nt of NAME_TYPES) {
-      const pattern = nt.key === "names"
-        ? `${animal.slug}-names`
-        : `${nt.key}-${animal.slug}-names`;
-      if (fullPath === pattern) {
-        return { animalSlug: animal.slug, nameType: nt };
-      }
-    }
-  }
-  return null;
+export function getAllBlogPosts(): BlogArticle[] {
+  return BLOG_POSTS;
 }
 
-export function getAllNameTypeSlugsFromIndex(allAnimals: AnimalIndex[]): string[] {
-  const slugs: string[] = [];
-  for (const animal of allAnimals) {
-    for (const nt of NAME_TYPES) {
-      const s = nt.key === "names"
-        ? `${animal.slug}-names`
-        : `${nt.key}-${animal.slug}-names`;
-      slugs.push(s);
-    }
-  }
-  return slugs;
+export function getBlogPostBySlug(slug: string): BlogArticle | null {
+  return BLOG_POSTS.find((p) => p.slug === slug) ?? null;
 }
 
-export interface CategoryData {
-  slug: string;
-  name: string;
-  icon: string;
-  description: string;
-  animals: string[];
-  seoTitle: string;
-  seoDescription: string;
-}
-
-export async function loadCategories(): Promise<CategoryData[]> {
-  return await kvGetArray<CategoryData>("categories/index");
-}
-
-export async function loadCategory(slug: string): Promise<CategoryData | null> {
-  const all = await loadCategories();
-  return all.find(c => c.slug === slug) || null;
-}
-
-export interface FactData {
-  slug: string;
-  displayName: string;
-  icon: string;
-  scientificName: string;
-  classification: { kingdom: string; phylum: string; class: string; order: string; family: string };
-  habitat: string;
-  diet: string;
-  lifespan: string;
-  size: string;
-  conservationStatus: string;
-  funFacts: string[];
-  seoTitle: string;
-  seoDescription: string;
-}
-
-export async function loadFactData(slug: string): Promise<FactData | null> {
-  return await kvGet<FactData>(`facts/${slug}`);
-}
-
-export async function loadFactIndex(): Promise<{ slug: string; displayName: string; icon: string }[]> {
-  return await kvGetArray<{ slug: string; displayName: string; icon: string }>("facts/index");
-}
-
-export interface GuideData {
-  slug: string;
-  title: string;
-  description: string;
-  category: string;
-  relatedAnimals: string[];
-  faq: { q: string; a: string }[];
-}
-
-export async function loadGuides(): Promise<GuideData[]> {
-  return await kvGetArray<GuideData>("guides/index");
-}
-
-export async function loadGuide(slug: string): Promise<GuideData | null> {
-  return await kvGet<GuideData>(`guides/${slug}`);
-}
-
-export interface BlogPost {
-  slug: string;
-  title: string;
-  description: string;
-  date: string;
-  category: string;
-  image: string;
-  tags: string[];
-}
-
-export async function loadBlogPosts(): Promise<BlogPost[]> {
-  return await kvGetArray<BlogPost>("blog/index");
-}
-
-export interface BlogContent {
-  slug: string;
-  title: string;
-  description: string;
-  date: string;
-  category: string;
-  image: string;
-  tags: string[];
-  content: { type: string; text: string }[];
-  faq?: { q: string; a: string }[];
-  relatedAnimals?: string[];
-  relatedGuides?: string[];
-}
-
-export async function loadBlogPost(slug: string): Promise<BlogContent | null> {
-  return await kvGet<BlogContent>(`blog/${slug}`);
-}
-
-export interface IdeaIndexItem {
-  slug: string;
-  animal?: string;
-  adjective?: string;
-  number?: string;
-}
-
-export async function loadAllIdeas(): Promise<IdeaIndexItem[]> {
-  return await kvGetArray<IdeaIndexItem>("ideas/index");
-}
-
-// ---------------------------------------------------------------------------
-// Direct slug parser — O(1) per request, replaces parseNameTypeSlugFromIndex()
-// which iterated all 989 animals on every request.
-// ---------------------------------------------------------------------------
-
-/**
- * Parse a URL slug directly into { animalSlug, nameType } without loading
- * the full animals/index from KV. Replaces the O(n) scan of 989 animals.
- *
- * URL patterns handled:
- *   male-dog-names       → type=male, animal=dog
- *   cat-names            → type=names, animal=cat
- *   cute-red-panda-names → type=cute, animal=red-panda
- */
-export function parseSlugDirectly(slugSegments: string[]): { animalSlug: string; nameType: NameType } | null {
-  const raw = slugSegments.join("-");
-  // Remove trailing -names if present
-  const withoutSuffix = raw.endsWith("-names") ? raw.slice(0, -6) : raw;
-
-  // Try each name type prefix first (e.g., male-dog → type=male, animal=dog)
-  for (const nt of NAME_TYPES) {
-    if (nt.key === "names") continue; // handled below
-    const prefix = `${nt.key}-`;
-    if (withoutSuffix.startsWith(prefix)) {
-      const animalSlug = withoutSuffix.slice(prefix.length);
-      if (animalSlug) return { animalSlug, nameType: nt };
-    }
-  }
-
-  // No type prefix — the whole thing is the animal slug, type=names
-  if (withoutSuffix) {
-    return { animalSlug: withoutSuffix, nameType: NAME_TYPES[0] }; // names
-  }
-
-  return null;
-}
-
-/**
- * Fast slug-to-animal verification: check if an animal exists by direct KV lookup.
- * Much cheaper than loadIndex() + .find().
- */
-export async function verifyAnimalSlugExists(slug: string): Promise<boolean> {
-  const data = await kvGet<{ slug: string }>(`animals/${slug}`);
-  return data !== null;
+/** Lightweight English syllable estimator for recall-friendly filtering */
+export function estimateSyllables(word: string): number {
+  const cleaned = word.toLowerCase().replace(/[^a-z\s]/g, "").trim();
+  if (!cleaned) return 1;
+  return cleaned.split(/\s+/).reduce((total, part) => {
+    if (part.length <= 3) return total + 1;
+    const stripped = part.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, "").replace(/^y/, "");
+    const groups = stripped.match(/[aeiouy]{1,2}/g);
+    return total + Math.max(1, groups ? groups.length : 1);
+  }, 0);
 }
