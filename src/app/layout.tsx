@@ -62,37 +62,37 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <GoogleAnalytics gaId="G-C9HPD23Y02" />
         <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
           <nav
-            className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4"
+            className="max-w-7xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2 sm:gap-4"
             aria-label="Main navigation"
           >
             <Link
               href="/"
               prefetch={false}
-              className="text-base sm:text-xl font-bold text-primary hover:text-primary-dark transition-colors shrink-0"
+              className="text-sm sm:text-xl font-bold text-primary hover:text-primary-dark transition-colors shrink-0 whitespace-nowrap"
             >
               🐾 BestAnimalNames
             </Link>
-            <div className="flex items-center gap-3 sm:gap-6 text-xs sm:text-sm font-medium text-gray-600">
+            <div className="flex items-center gap-2.5 sm:gap-6 text-xs sm:text-sm font-medium text-gray-600 shrink-0">
               <Link
                 href="/name-finder/"
                 prefetch={false}
-                className="text-primary font-semibold hover:text-primary-dark transition-colors"
+                className="text-primary font-semibold hover:text-primary-dark transition-colors whitespace-nowrap"
               >
-                Name Finder
+                <span className="hidden sm:inline">Name </span>Finder
               </Link>
-              <Link href="/animals/" prefetch={false} className="hover:text-primary transition-colors">
+              <Link href="/animals/" prefetch={false} className="hover:text-primary transition-colors whitespace-nowrap">
                 Animals
               </Link>
-              <Link href="/guides/" prefetch={false} className="hover:text-primary transition-colors">
+              <Link href="/guides/" prefetch={false} className="hover:text-primary transition-colors whitespace-nowrap">
                 Guides
               </Link>
-              <Link href="/blog/" prefetch={false} className="hover:text-primary transition-colors">
+              <Link href="/blog/" prefetch={false} className="hover:text-primary transition-colors whitespace-nowrap">
                 Blog
               </Link>
-              <Link href="/about/" prefetch={false} className="hidden md:inline hover:text-primary transition-colors">
+              <Link href="/about/" prefetch={false} className="hidden md:inline hover:text-primary transition-colors whitespace-nowrap">
                 About
               </Link>
-              <Link href="/contact/" prefetch={false} className="hidden md:inline hover:text-primary transition-colors">
+              <Link href="/contact/" prefetch={false} className="hidden md:inline hover:text-primary transition-colors whitespace-nowrap">
                 Contact
               </Link>
             </div>
