@@ -23,9 +23,9 @@ export const metadata: Metadata = {
   const orgSchema = {
     "@context": "https://schema.org",
     "@type": "Organization",
-    "name": "Animal Name Generator",
+    "name": "BestAnimalNames",
     "url": "https://bestanimalnames.com",
-    "description": "Free animal name generator with 989+ animals. Browse thousands of name ideas.",
+    "description": "Independent pet and animal naming resource with 40 curated flagship species collections, practical guides, and an interactive Name Finder Studio.",
     "sameAs": [
       "https://www.pinterest.com/bestanimalnames/"
     ]
@@ -37,19 +37,19 @@ export default function AboutPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(pageSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }} />
       <nav className="max-w-7xl mx-auto px-4 py-3 text-sm text-gray-500 flex gap-1 flex-wrap" aria-label="Breadcrumb">
-        <Link href="/" className="hover:text-primary">Home</Link><span className="text-gray-300">/</span>
+        <Link href="/" prefetch={false} className="hover:text-primary">Home</Link><span className="text-gray-300">/</span>
         <span className="text-gray-800 font-medium">About Us</span>
       </nav>
       <section className="bg-gradient-to-br from-primary to-indigo-700 text-white">
         <div className="max-w-7xl mx-auto px-4 py-14 text-center">
-          <h1 className="text-4xl font-extrabold mb-4">📖 About Animal Name Generator</h1>
-          <p className="text-indigo-100 text-lg max-w-xl mx-auto">Our mission is simple: help every animal lover find the perfect name — for free, forever.</p>
+          <h1 className="text-4xl font-extrabold mb-4">📖 About BestAnimalNames</h1>
+          <p className="text-indigo-100 text-lg max-w-xl mx-auto">Our mission is simple: help every animal lover find a thoughtful, fitting name — for free.</p>
         </div>
       </section>
       <section className="max-w-4xl mx-auto px-4 py-12 space-y-8 text-gray-600 leading-relaxed">
         <div>
           <h2 className="text-2xl font-bold text-gray-800 mb-4">Our Story</h2>
-          <p>Animal Name Generator was born from a simple observation: naming an animal should be joyful, not stressful. Whether you are welcoming a new puppy, creating a character for your novel, or searching for the ideal name for a classroom pet, the process should be inspiring and effortless. Too often, people find themselves scrolling through endless forum threads or generic lists that lack creativity. We decided to change that.</p>
+          <p>BestAnimalNames was born from a simple observation: naming an animal should be joyful, not overwhelming. Whether you are welcoming a new puppy, adopting a rescue cat, naming a classroom hamster, or creating a character for your story, the process should be inspiring and practical.</p>
           <p className="mt-3">Founded by a small team of pet owners, writers, and developers, BestAnimalNames began as a modest collection of dog and cat names. Today we focus on depth over bloat—maintaining 40 flagship animal collections, 8 in-depth naming guides, curated editorial articles, and our interactive Pet Name Finder Studio. We are an independent project dedicated to keeping the site fast, accurate, and 100% free.</p>
         </div>
         <div>
@@ -62,7 +62,7 @@ export default function AboutPage() {
         </div>
         <div>
           <h2 className="text-2xl font-bold text-gray-800 mb-4">Trust &amp; Transparency</h2>
-          <p>We believe in being completely open about how Animal Name Generator operates. The site is and will remain free — no hidden costs, no accounts required. We may display advertisements to support operational costs; these are clearly distinguished from content. All names are human-curated and reviewed. We do not use AI to generate names without human review. We are committed to accessibility, inclusivity, and maintaining a safe platform for everyone.</p>
+          <p>We believe in being completely open about how BestAnimalNames operates. The site is and will remain free — no hidden costs, no accounts required. We display non-intrusive advertisements (Google AdSense) to support hosting and editorial work, and ads are always clearly separated from content. Every species collection, guide, and article is editorially reviewed for clarity, accuracy, and usefulness.</p>
         </div>
         <div>
           <h2 className="text-2xl font-bold text-gray-800 mb-4">Editorial Policy</h2>

@@ -68,11 +68,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link
               href="/"
               prefetch={false}
-              className="text-lg sm:text-xl font-bold text-primary hover:text-primary-dark transition-colors shrink-0"
+              className="text-base sm:text-xl font-bold text-primary hover:text-primary-dark transition-colors shrink-0"
             >
               🐾 BestAnimalNames
             </Link>
-            <div className="flex items-center gap-4 sm:gap-6 text-sm font-medium text-gray-600">
+            <div className="flex items-center gap-3 sm:gap-6 text-xs sm:text-sm font-medium text-gray-600">
               <Link
                 href="/name-finder/"
                 prefetch={false}

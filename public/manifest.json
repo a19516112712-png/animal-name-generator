@@ -1,10 +1,16 @@
 {
-  "name": "Animal Name Generator",
-  "short_name": "AnimalNames",
-  "description": "Find the perfect name for 200+ animals. Male, female, cute, funny, and fantasy names.",
+  "name": "BestAnimalNames",
+  "short_name": "BestAnimalNames",
+  "description": "Curated pet and animal name guides across 40 flagship species with an interactive Pet Name Finder Studio.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f8fafc",
-  "theme_color": "#6366f1",
-  "icons": []
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
 }
